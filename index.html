@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b12">
+<title>Jam Masjid TV V20.5</title>
+<style>
+:root{--bg:#071b12;--panel:#102b1e;--panel2:#183a29;--gold:#e6c66b;--text:#f5f5ec;--muted:#b8c8bd;--line:#31533e;--scale:1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#285b3c 0,#071b12 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body.blue{--bg:#07152b;--panel:#102747;--panel2:#18375c;--gold:#8bd2ff;--line:#31557c}body.dark{--bg:#080808;--panel:#191919;--panel2:#252525;--gold:#f1d47a;--line:#414141}
+header{padding:18px 22px 12px;text-align:center;border-bottom:1px solid var(--line)}.brand{font-size:clamp(18px,3vw,30px);font-weight:800;letter-spacing:.08em;color:var(--gold)}#masjidName{font-size:clamp(14px,2vw,22px);margin-top:5px;color:var(--muted)}
+main{max-width:1200px;margin:auto;padding:18px;transform-origin:top center}.clockbox{text-align:center;padding:18px 10px 22px;background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 36px #0005}
+#clock{font-size:clamp(64px,15vw,160px);line-height:1;font-weight:850;letter-spacing:.035em;font-variant-numeric:tabular-nums;color:var(--gold)}#date{font-size:clamp(15px,2.4vw,25px);margin-top:12px}#hijri{color:var(--muted);font-size:clamp(13px,2vw,20px);margin-top:4px}
+.prayers{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}.prayer{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}.prayer.active{outline:3px solid var(--gold);background:var(--panel2)}.prayer .name{font-weight:700;color:var(--muted);font-size:clamp(13px,2vw,19px)}.prayer .time{font-weight:800;font-size:clamp(23px,4vw,42px);margin-top:5px;font-variant-numeric:tabular-nums}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;text-align:center}.tile small{display:block;color:var(--muted);font-size:14px}.tile strong{display:block;color:var(--gold);font-size:clamp(20px,3vw,34px);margin-top:4px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+.toolbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px auto}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;font-weight:650}.btn.primary{background:var(--gold);color:#172014;border:0}
+dialog{width:min(680px,94vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:20px}dialog::backdrop{background:#000a}.field{display:grid;gap:5px;margin:10px 0}.field label{color:var(--muted);font-size:13px}.field input,.field select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#07150e;color:var(--text);font:inherit}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.section{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}.notice{color:var(--muted);font-size:13px;line-height:1.5}
+@media(max-width:600px){.prayers{grid-template-columns:repeat(3,1fr)}.info{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+@media(orientation:landscape) and (min-width:700px){main{padding:14px 28px}.prayers{margin:12px 0}.prayer{padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="brand">JAM MASJID TV <span>V20.5</span></div><div id="masjidName">Masjid Anda • Cileungsi, Kabupaten Bogor</div></header>
+<main id="screen">
+<section class="clockbox"><div id="clock">00:00:00</div><div id="date">Memuat tanggal…</div><div id="hijri"></div></section>
+<section class="prayers" id="prayers"></section>
+<section class="info">
+ <div class="tile"><small>Menuju waktu salat berikutnya</small><strong id="nextName">—</strong><strong id="countdown">--:--:--</strong></div>
+ <div class="tile"><small>Status pengingat / iqomah</small><strong id="status">Siap digunakan</strong><strong id="iqomah">—</strong></div>
+</section>
+<div class="toolbar">
+ <button class="btn primary" id="remindBtn">Tes nada pengingat</button>
+ <button class="btn" id="adminBtn">Pengaturan</button>
+ <button class="btn" id="fullscreenBtn">Layar penuh</button>
+</div>
+</main>
+<footer>Jam Masjid TV V20.5 • Berjalan offline setelah file dibuka</footer>
+<dialog id="settings">
+ <h2>Pengaturan Jam Masjid TV</h2>
+ <div class="field"><label>Nama masjid</label><input id="sName" placeholder="Nama masjid"></div>
+ <div class="two">
+  <div class="field"><label>Kecamatan / lokasi</label><input id="sLocation" placeholder="Cileungsi, Bogor"></div>
+  <div class="field"><label>Profil masjid</label><select id="profile"></select></div>
+ </div>
+ <div class="two">
+  <div class="field"><label>Mode jadwal</label><select id="mode"><option value="manual">Manual (disarankan untuk jadwal resmi)</option><option value="auto">Otomatis perkiraan astronomis</option></select></div>
+  <div class="field"><label>Tema</label><select id="theme"><option value="green">Hijau & emas</option><option value="blue">Biru</option><option value="dark">Gelap</option></select></div>
+ </div>
+ <div class="section"><b>Jadwal salat manual</b><div class="notice">Isi sesuai jadwal resmi masjid/Kemenag. Format 24 jam.</div><div class="two" id="timeFields"></div></div>
+ <div class="section"><b>Pengaturan tampilan</b><div class="two">
+  <div class="field"><label>Ukuran tampilan</label><input id="scale" type="range" min="0.8" max="1.3" step="0.05"></div>
+  <div class="field"><label>Jeda iqomah (menit)</label><input id="delay" type="number" min="0" max="60"></div>
+ </div><label><input id="awake" type="checkbox"> Cegah layar tidur saat halaman terbuka (jika browser mendukung)</label></div>
+ <div class="toolbar"><button class="btn primary" id="save">Simpan pengaturan</button><button class="btn" id="newProfile">Profil baru</button><button class="btn" id="export">Backup JSON</button><button class="btn" id="importBtn">Pulihkan JSON</button><input type="file" id="importFile" accept="application/json" hidden></div>
+ <div class="toolbar"><button class="btn" id="close">Tutup</button></div>
+ <p class="notice">Catatan: mode otomatis hanya perkiraan dan bisa berbeda dari jadwal resmi setempat. Mode manual lebih tepat untuk operasional masjid. Pengingat suara memerlukan halaman tetap terbuka dan izin audio browser.</p>
+</dialog>
+<script>
+const keys=['Subuh','Dzuhur','Ashar','Maghrib','Isya'];
+const defaults={name:'Masjid Anda',location:'Kecamatan Cileungsi, Kabupaten Bogor',mode:'manual',times:{Subuh:'04:25',Dzuhur:'11:55',Ashar:'15:15',Maghrib:'18:05',Isya:'19:15'},delays:{Subuh:20,Dzuhur:10,Ashar:10,Maghrib:5,Isya:10},theme:'green',scale:1,awake:false};
+let profiles=JSON.parse(localStorage.getItem('jmtv_profiles')||'null')||{'Masjid Utama':structuredClone(defaults)},current='Masjid Utama',wakeLock=null,lastReminder='';
+const cfg=()=>profiles[current];
+function persist(){localStorage.setItem('jmtv_profiles',JSON.stringify(profiles))}
+function dateKey(d){return d.toISOString().slice(0,10)}
+function hijri(d){try{return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)+' H'}catch(e){return ''}}
+function autoTimes(d){ // perkiraan sederhana untuk wilayah Cileungsi; gunakan jadwal resmi untuk kepastian
+ const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/86400000);
+ const seasonal=Math.sin((day-80)*2*Math.PI/365)*8;
+ const fmt=m=>{m=(m+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0')};
+ return {'Subuh':fmt(4*60+28-seasonal*.3),'Dzuhur':fmt(12*60-5+seasonal*.15),'Ashar':fmt(15*60+12+seasonal*.2),'Maghrib':fmt(18*60+2+seasonal*.7),'Isya':fmt(19*60+15+seasonal*.4)};
+}
+function getTimes(){return cfg().mode==='auto'?autoTimes(new Date()):cfg().times}
+function mins(t){let [h,m]=t.split(':').map(Number);return h*60+m}
+function render(){document.body.className=cfg().theme;document.getElementById('masjidName').textContent=cfg().name+' • '+cfg().location;document.getElementById('screen').style.zoom=cfg().scale||1;
+ const t=getTimes(),now=new Date(),n=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;let next=null;
+ const list=keys.map(k=>({name:k,time:t[k],m:mins(t[k])}));list.forEach(x=>{if(x.m>n&&!next)next=x});
+ if(!next)next={...list[0],m:list[0].m+1440};
+ document.getElementById('prayers').innerHTML=list.map(x=>`<div class="prayer ${x.name===next.name?'active':''}"><div class="name">${x.name}</div><div class="time">${x.time}</div></div>`).join('');
+ const remain=Math.max(0,Math.round((next.m-n)*60));document.getElementById('nextName').textContent=next.name;
+ document.getElementById('countdown').textContent=[Math.floor(remain/3600),Math.floor(remain%3600/60),remain%60].map(v=>String(v).padStart(2,'0')).join(':');
+ document.getElementById('clock').textContent=now.toLocaleTimeString('id-ID',{hour12:false});
+ document.getElementById('date').textContent=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ document.getElementById('hijri').textContent=hijri(now);
+ document.getElementById('status').textContent=cfg().mode==='manual'?'Jadwal manual':'Jadwal perkiraan';
+ document.getElementById('iqomah').textContent='Iqomah '+(cfg().delays?.[next.name]??10)+' menit setelah '+next.name;
+ if(now.getSeconds()===0&&now.getMinutes()===0&&lastReminder!==dateKey(now)+now.getHours()){lastReminder=dateKey(now)+now.getHours()}
+}
+function openSettings(){const c=cfg();document.getElementById('sName').value=c.name;document.getElementById('sLocation').value=c.location;document.getElementById('mode').value=c.mode;document.getElementById('theme').value=c.theme;document.getElementById('scale').value=c.scale;document.getElementById('delayFields').innerHTML=keys.map(k=>`<div class="field"><label>${k}</label><input type="number" min="0" max="60" id="delay_${k}" value="${(c.delays&&c.delays[k])??10}"></div>`).join('');document.getElementById('awake').checked=c.awake;document.getElementById('timeFields').innerHTML=keys.map(k=>`<div class="field"><label>${k}</label><input type="time" id="time_${k}" value="${c.times[k]||'00:00'}"></div>`).join('');document.getElementById('profile').innerHTML=Object.keys(profiles).map(p=>`<option ${p===current?'selected':''}>${p}</option>`).join('');document.getElementById('settings').showModal()}
+document.getElementById('adminBtn').onclick=openSettings;document.getElementById('close').onclick=()=>document.getElementById('settings').close();
+document.getElementById('profile').onchange=e=>{current=e.target.value;openSettings()};
+document.getElementById('save').onclick=async()=>{let c=cfg();c.name=document.getElementById('sName').value||'Masjid Anda';c.location=document.getElementById('sLocation').value;c.mode=document.getElementById('mode').value;c.theme=document.getElementById('theme').value;c.scale=+document.getElementById('scale').value;c.delays={};keys.forEach(k=>c.delays[k]=Math.max(0,Math.min(60,+document.getElementById('delay_'+k).value||0)));c.awake=document.getElementById('awake').checked;keys.forEach(k=>c.times[k]=document.getElementById('time_'+k).value||'00:00');persist();if(c.awake)await requestWake();else releaseWake();document.getElementById('settings').close();render()};
+document.getElementById('newProfile').onclick=()=>{let name=prompt('Nama profil masjid baru:');if(name&&!profiles[name]){profiles[name]=structuredClone(defaults);current=name;persist();openSettings()}};
+document.getElementById('export').onclick=()=>{let blob=new Blob([JSON.stringify({profiles,current},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-jam-masjid-tv.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(data.profiles){profiles=data.profiles;current=data.current||Object.keys(profiles)[0];persist();openSettings();alert('Backup berhasil dipulihkan.')}}catch(err){alert('File backup tidak valid.')}};
+document.getElementById('fullscreenBtn').onclick=()=>{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()};
+async function requestWake(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+function releaseWake(){if(wakeLock){wakeLock.release();wakeLock=null}}
+document.getElementById('remindBtn').onclick=()=>{try{let C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.35);document.getElementById('status').textContent='Nada pengingat diputar'}catch(e){alert('Audio tidak tersedia di browser ini.')}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg().awake)requestWake()});
+render();setInterval(render,1000);
+</script>
+</body></html>
